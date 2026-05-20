@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" data-category="{{ algo.category }}">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>{{ algo.name }} — Crypto Systems</title>
+<meta name="description" content="Interactive step-by-step demonstration of {{ algo.name }}."/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#020b18;
+  --accent:#00f5d4;--accent2:#7b2fff;--accent3:#ff2d78;
+  --text:#c8e6ff;--dim:#4a6fa5;--border:#0d2545;
+  --glow:0 0 20px rgba(0,245,212,0.3);
+  /* Category accent colours — overridden at runtime by the JS in <head> */
+  --cat:#00f5d4;
+  --cat-glow:rgba(0,245,212,0.15);
+}
+
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Inter',sans-serif;min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,245,212,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,212,0.03) 1px,transparent 1px);
+  background-size:50px 50px;animation:gridMove 20s linear infinite;
+}
+@keyframes gridMove{from{background-position:0 0}to{background-position:50px 50px}}
+
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:float linear infinite;opacity:0.4}
+@keyframes float{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  10%{opacity:0.4}90%{opacity:0.4}
+  100%{transform:translateY(-10vh) scale(1);opacity:0}
+}
+
+header{
+  position:sticky;top:0;z-index:100;
+  padding:18px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:rgba(5,15,30,0.92);backdrop-filter:blur(12px);
+}
+.logo{
+  font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:900;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  letter-spacing:3px;text-decoration:none;
+}
+.logo span{color:var(--accent3);-webkit-text-fill-color:var(--accent3)}
+.btn-back{
+  font-family:'Orbitron',monospace;font-size:0.72rem;font-weight:700;
+  letter-spacing:2px;padding:9px 20px;
+  background:transparent;border:1px solid var(--dim);
+  color:var(--dim);border-radius:8px;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+  transition:all 0.2s;
+}
+.btn-back:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
+
+main{
+  position:relative;z-index:5;
+  max-width:860px;margin:0 auto;padding:48px 32px 80px;
+  display:flex;flex-direction:column;gap:28px;
+}
+
+/* ── Page header ── */
+.page-header{
+  background:linear-gradient(135deg,var(--cat-glow),rgba(0,0,0,0));
+  border:1px solid var(--border);border-radius:16px;
+  padding:36px;position:relative;overflow:hidden;
+}
+.page-header::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--cat),var(--accent2));
+}
+.page-header::after{
+  content:'';position:absolute;top:-40%;right:-8%;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,var(--cat-glow),transparent 70%);
+  pointer-events:none;
+}
+.breadcrumb{
+  font-family:'Share Tech Mono',monospace;font-size:0.68rem;
+  color:var(--dim);letter-spacing:2px;margin-bottom:10px;
+}
+.breadcrumb a{color:var(--accent);text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+.page-icon-row{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.page-icon{
+  width:52px;height:52px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;border:1px solid var(--border);
+  background:rgba(0,0,0,0.3);
+}
+.cat-chip{
+  font-family:'Share Tech Mono',monospace;font-size:0.65rem;
+  letter-spacing:2px;padding:4px 10px;border-radius:4px;
+  color:var(--cat);border:1px solid var(--cat);
+  background:var(--cat-glow);
+}
+.page-title{
+  font-family:'Orbitron',monospace;font-size:1.7rem;font-weight:700;
+  color:#fff;margin-bottom:8px;
+}
+.page-desc{font-size:0.88rem;color:var(--dim);line-height:1.7}
+
+/* ── Form card ── */
+.form-card{
+  background:rgba(7,21,38,0.85);
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+}
+.form-card-header{
+  padding:18px 28px;
+  background:linear-gradient(90deg,var(--cat-glow),transparent);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.status-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--cat);box-shadow:0 0 8px var(--cat);
+  animation:blink 1.5s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.form-card-title{
+  font-family:'Orbitron',monospace;font-size:0.9rem;font-weight:700;color:#fff;
+}
+
+form{padding:28px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field-grid.single{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{
+  font-family:'Share Tech Mono',monospace;font-size:0.72rem;
+  color:var(--cat);letter-spacing:2px;text-transform:uppercase;
+}
+.field input,.field select{
+  background:rgba(2,11,24,0.8);
+  border:1px solid var(--border);border-radius:8px;
+  padding:12px 16px;color:var(--text);
+  font-family:'Share Tech Mono',monospace;font-size:0.9rem;
+  outline:none;transition:border-color 0.2s,box-shadow 0.2s;width:100%;
+}
+.field input:focus,.field select:focus{
+  border-color:var(--cat);
+  box-shadow:0 0 0 2px var(--cat-glow);
+}
+.field select option{background:#050f1e}
+.field-hint{font-size:0.7rem;color:var(--dim)}
+
+.btn-run{
+  margin-top:28px;width:100%;padding:16px;
+  border:none;border-radius:10px;cursor:pointer;
+  font-family:'Orbitron',monospace;font-size:0.9rem;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--accent2),var(--cat));
+  color:#000;position:relative;overflow:hidden;
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.btn-run:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 30px var(--cat-glow);
+}
+.btn-run::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);
+  opacity:0;transition:opacity 0.2s;
+}
+.btn-run:hover::after{opacity:1}
+
+/* ── Info box ── */
+.info-box{
+  background:rgba(7,21,38,0.7);
+  border:1px solid var(--border);border-radius:12px;padding:20px 24px;
+  border-left:3px solid var(--cat);
+}
+.info-box h3{
+  font-family:'Share Tech Mono',monospace;font-size:0.72rem;
+  color:var(--cat);letter-spacing:2px;margin-bottom:10px;
+}
+.info-box p{font-size:0.82rem;color:var(--dim);line-height:1.7}
+.info-box ul{padding-left:18px;margin-top:8px}
+.info-box li{font-size:0.82rem;color:var(--dim);line-height:1.8}
+</style>
+<script>
+/* Set category CSS variables from data-category attribute */
+(function(){
+  var palettes={
+    lattice:{cat:'#00f5d4',glow:'rgba(0,245,212,0.15)'},
+    code:   {cat:'#a78bfa',glow:'rgba(167,139,250,0.15)'},
+    ecc:    {cat:'#fb923c',glow:'rgba(251,146,60,0.15)'},
+    quantum:{cat:'#ff2d78',glow:'rgba(255,45,120,0.15)'}
+  };
+  var cat=document.documentElement.getAttribute('data-category');
+  var p=palettes[cat]||palettes.lattice;
+  document.documentElement.style.setProperty('--cat',p.cat);
+  document.documentElement.style.setProperty('--cat-glow',p.glow);
+})();
+</script>
+</head>
+<body>
+<div class="particles" id="particles"></div>
+
+<header>
+  <a href="/" class="logo">CRYPTO<span>SYSTEMS</span></a>
+  <a href="/" class="btn-back">← ⌂ DASHBOARD</a>
+</header>
+
+<main>
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="breadcrumb"><a href="/">Crypto Systems</a> / {{ algo.category_label }} / {{ algo.name }}</div>
+    <div class="page-icon-row">
+      <div class="page-icon">{{ algo.icon }}</div>
+      <span class="cat-chip">{{ algo.category_label | upper }}</span>
+    </div>
+    <div class="page-title">{{ algo.name }}</div>
+    <div class="page-desc">{{ algo.desc }}</div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="status-dot"></div>
+      <div class="form-card-title">INPUT PARAMETERS</div>
+    </div>
+    <form method="POST" action="/run">
+      <input type="hidden" name="algorithm" value="{{ algo_key }}"/>
+
+      {# ── BABAI ── #}
+      {% if algo_key == 'babai' %}
+      <div class="field-grid">
+        <div class="field">
+          <label>Basis Matrix B</label>
+          <input type="text" name="basis" value="[[137,312],[215,-187]]"/>
+          <div class="field-hint">2D list e.g. [[137,312],[215,-187]]</div>
+        </div>
+        <div class="field">
+          <label>Target Vector t</label>
+          <input type="text" name="target" value="[53172,81743]"/>
+          <div class="field-hint">Target point for CVP</div>
+        </div>
+      </div>
+
+      {# ── BB84 ── #}
+      {% elif algo_key == 'bb84' %}
+      <div class="field-grid">
+        <div class="field">
+          <label>Number of Qubits (n)</label>
+          <input type="number" name="n" value="8" min="4" max="32"/>
+        </div>
+        <div class="field">
+          <label>Alice Bits (space-separated)</label>
+          <input type="text" name="alice_bits" placeholder="Leave blank for random, e.g. 1 0 1 1 0 1 0 0"/>
+        </div>
+        <div class="field">
+          <label>Alice Bases (0=Z, 1=X)</label>
+          <input type="text" name="alice_bases" placeholder="Leave blank for random, e.g. 0 1 0 1 1 0 0 1"/>
+        </div>
+        <div class="field">
+          <label>Bob Bases (0=Z, 1=X)</label>
+          <input type="text" name="bob_bases" placeholder="Leave blank for random, e.g. 1 0 0 1 1 0 1 0"/>
+        </div>
+      </div>
+
+      {# ── ECDH ── #}
+      {% elif algo_key == 'ecdh' %}
+      <div class="field-grid">
+        <div class="field">
+          <label>Alice's Private Key</label>
+          <input type="number" name="alice_private" value="11"/>
+          <div class="field-hint">Integer scalar for ECDH</div>
+        </div>
+        <div class="field">
+          <label>Bob's Private Key</label>
+          <input type="number" name="bob_private" value="29"/>
+          <div class="field-hint">Curve: y²=x³+3x+45 mod 8831</div>
+        </div>
+      </div>
+
+      {# ── ELGAMAL ── #}
+      {% elif algo_key == 'elgamal' %}
+      <div class="field-grid">
+        <div class="field">
+          <label>Private Key d</label>
+          <input type="number" name="private_key" value="15" min="2" max="50"/>
+        </div>
+        <div class="field">
+          <label>Random k (Encryption)</label>
+          <input type="number" name="random_k" value="22" min="2" max="50"/>
+        </div>
+      </div>
+
+      {# ── ECM ── #}
+      {% elif algo_key == 'ecm' %}
+      <div class="field-grid single">
+        <div class="field">
+          <label>Composite Number n</label>
+          <input type="number" name="ecm_n" value="2773" min="4"/>
+          <div class="field-hint">Enter a composite number to factor (e.g. 2773, 9797, 15)</div>
+        </div>
+      </div>
+
+      {# ── GGH ── #}
+      {% elif algo_key == 'ggh' %}
+      <div class="field-grid">
+        <div class="field">
+          <label>Private Basis B</label>
+          <input type="text" name="ggh_basis" value="[[17,0],[0,19]]"/>
+        </div>
+        <div class="field">
+          <label>Unimodular Matrix U</label>
+          <input type="text" name="unimodular" value="[[2,3],[3,5]]"/>
+        </div>
+        <div class="field">
+          <label>Message Vector m</label>
+          <input type="text" name="ggh_message" value="[2,-5]"/>
+        </div>
+        <div class="field">
+          <label>Error Vector r</label>
+          <input type="text" name="ggh_error" value="[1,-1]"/>
+          <div class="field-hint">Small noise vector</div>
+        </div>
+      </div>
+
+      {# ── LINEAR CODE ── #}
+      {% elif algo_key == 'linear' %}
+      <div class="field-grid">
+        <div class="field">
+          <label>4-bit Message</label>
+          <input type="text" name="lin_message" value="1011" maxlength="4"/>
+          <div class="field-hint">Exactly 4 bits, e.g. 1011</div>
+        </div>
+        <div class="field">
+          <label>7-bit Error Vector</label>
+          <input type="text" name="lin_error" value="0001000" maxlength="7"/>
+          <div class="field-hint">Exactly 7 bits, e.g. 0001000</div>
+        </div>
+      </div>
+
+      {# ── MCELIECE ── #}
+      {% elif algo_key == 'mceliece' %}
+      <div class="field-grid">
+        <div class="field">
+          <label>Message (binary bits)</label>
+          <input type="text" name="mc_message" value="1011"/>
+          <div class="field-hint">Binary string, length = k (e.g. 1011 for k=4)</div>
+        </div>
+        <div class="field">
+          <label>Codeword Length n</label>
+          <input type="number" name="mc_n" value="7" min="5" max="15"/>
+          <div class="field-hint">n &gt; len(message), n=7 recommended</div>
+        </div>
+      </div>
+
+      {# ── NTRU ── #}
+      {% elif algo_key == 'ntru' %}
+      <div class="field-grid">
+        <div class="field" style="grid-column:1/-1">
+          <label>Demo Preset</label>
+          <select name="ntru_demo" id="ntru-demo" onchange="ntruPreset(this.value)">
+            <option value="demo1">Demo 1 — N=11, p=3, q=128, d=4 · Scalar message</option>
+            <option value="demo2" selected>Demo 2 — N=11, p=3, q=128, d=4 · Polynomial (recommended)</option>
+            <option value="demo3">Demo 3 — N=5, p=3, q=32, d=1 · Small parameters</option>
+          </select>
+          <div class="field-hint">Parameters auto-fill when you change preset</div>
+        </div>
+        <div class="field">
+          <label>Ring Degree N (prime)</label>
+          <input type="number" name="N" id="ntru-N" value="11"/>
+        </div>
+        <div class="field">
+          <label>Plaintext Modulus p</label>
+          <input type="number" name="p" id="ntru-p" value="3"/>
+        </div>
+        <div class="field">
+          <label>Ciphertext Modulus q</label>
+          <input type="number" name="q" id="ntru-q" value="128"/>
+          <div class="field-hint">Must satisfy q &gt; (6d+1)·p</div>
+        </div>
+        <div class="field">
+          <label>Density d</label>
+          <input type="number" name="d" id="ntru-d" value="4"/>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Message Polynomial (space-separated, values in {-1,0,1})</label>
+          <input type="text" name="ntru_message" id="ntru-msg" value="1 0 -1 1 0 0 -1 0 1 0 0"/>
+          <div class="field-hint">Exactly N coefficients in {-1, 0, 1}</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn-run">▶ EXECUTE ALGORITHM</button>
+    </form>
+  </div>
+
+  <!-- Info box -->
+  {% if algo.tips %}
+  <div class="info-box">
+    <h3>◈ PARAMETER GUIDE</h3>
+    {% for tip in algo.tips %}
+    <p style="margin-bottom:6px">{{ tip }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</main>
+
+<script>
+// Particles
+const c2 = document.getElementById('particles');
+const cols = ['#00f5d4','#7b2fff','#ff2d78','#00b4d8'];
+for(let i=0; i<20; i++){
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const sz = Math.random()*4+1;
+  p.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${Math.random()*15+8}s;animation-delay:${Math.random()*10}s;box-shadow:0 0 ${sz*3}px currentColor;`;
+  c2.appendChild(p);
+}
+
+// NTRU preset auto-fill
+const ntruPresets = {
+  demo1:{N:11,p:3,q:128,d:4,msg:"1 0 0 0 0 0 0 0 0 0 0"},
+  demo2:{N:11,p:3,q:128,d:4,msg:"1 0 -1 1 0 0 -1 0 1 0 0"},
+  demo3:{N:5, p:3,q:32, d:1,msg:"1 -1 0 1 0"}
+};
+function ntruPreset(v){
+  const pr=ntruPresets[v]; if(!pr) return;
+  ['N','p','q','d'].forEach(k=>{const el=document.getElementById('ntru-'+k);if(el)el.value=pr[k];});
+  const m=document.getElementById('ntru-msg'); if(m) m.value=pr.msg;
+}
+</script>
+</body>
+</html>

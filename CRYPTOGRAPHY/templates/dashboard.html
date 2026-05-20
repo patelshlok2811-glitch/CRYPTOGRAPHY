@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Crypto Systems — Post-Quantum Cryptography Dashboard</title>
+<meta name="description" content="Crypto Systems — interactive dashboard for post-quantum cryptographic algorithms including lattice-based, code-based, elliptic curve, and quantum key distribution."/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#020b18;
+  --accent:#00f5d4;--accent2:#7b2fff;--accent3:#ff2d78;
+  --text:#c8e6ff;--dim:#4a6fa5;--border:#0d2545;
+  --glow:0 0 20px rgba(0,245,212,0.3);
+  --card-bg:rgba(7,21,38,0.85);
+}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Inter',sans-serif;min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,245,212,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,212,0.03) 1px,transparent 1px);
+  background-size:50px 50px;
+  animation:gridMove 20s linear infinite;
+}
+@keyframes gridMove{from{background-position:0 0}to{background-position:50px 50px}}
+
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:float linear infinite;opacity:0.4}
+@keyframes float{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  10%{opacity:0.4}90%{opacity:0.4}
+  100%{transform:translateY(-10vh) scale(1);opacity:0}
+}
+
+/* ── Header ── */
+header{
+  position:relative;z-index:10;
+  padding:20px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:rgba(5,15,30,0.9);backdrop-filter:blur(12px);
+  position:sticky;top:0;
+}
+.logo{
+  font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:900;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  letter-spacing:3px;text-decoration:none;
+}
+.logo span{color:var(--accent3);-webkit-text-fill-color:var(--accent3)}
+.header-right{display:flex;gap:16px;align-items:center}
+.badge{
+  font-family:'Share Tech Mono',monospace;font-size:0.7rem;
+  padding:5px 14px;border:1px solid var(--accent);color:var(--accent);
+  border-radius:20px;letter-spacing:2px;box-shadow:var(--glow);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+
+/* ── Hero ── */
+.hero-section{
+  position:relative;z-index:5;
+  padding:80px 48px 60px;
+  text-align:center;
+}
+.hero-label{
+  font-family:'Share Tech Mono',monospace;font-size:0.75rem;
+  color:var(--accent);letter-spacing:4px;margin-bottom:16px;
+  display:block;
+}
+.hero-title{
+  font-family:'Orbitron',monospace;font-size:3rem;font-weight:900;
+  color:#fff;line-height:1.15;margin-bottom:20px;
+}
+.hero-title em{
+  font-style:normal;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.hero-sub{
+  font-size:1rem;color:var(--dim);line-height:1.8;
+  max-width:620px;margin:0 auto 40px;
+}
+
+/* ── Stats Row ── */
+.stats-row{
+  position:relative;z-index:5;
+  display:flex;justify-content:center;gap:24px;
+  padding:0 48px 60px;flex-wrap:wrap;
+}
+.stat-pill{
+  background:var(--card-bg);border:1px solid var(--border);
+  border-radius:50px;padding:14px 32px;
+  display:flex;align-items:center;gap:12px;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.stat-pill:hover{border-color:var(--accent);box-shadow:var(--glow)}
+.stat-num{
+  font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.stat-label{font-size:0.78rem;color:var(--dim);letter-spacing:1px}
+
+/* ── Algorithm Grid ── */
+main{position:relative;z-index:5;padding:0 48px 80px}
+
+.category-section{margin-bottom:56px}
+.category-header{
+  display:flex;align-items:center;gap:14px;margin-bottom:24px;
+}
+.category-line{flex:1;height:1px;background:var(--border)}
+.category-title{
+  font-family:'Share Tech Mono',monospace;font-size:0.72rem;
+  letter-spacing:3px;white-space:nowrap;padding:4px 12px;
+  border-radius:4px;
+}
+.cat-lattice .category-title{color:var(--accent);border:1px solid rgba(0,245,212,0.3);background:rgba(0,245,212,0.05)}
+.cat-code    .category-title{color:#a78bfa;border:1px solid rgba(167,139,250,0.3);background:rgba(167,139,250,0.05)}
+.cat-ecc     .category-title{color:#fb923c;border:1px solid rgba(251,146,60,0.3);background:rgba(251,146,60,0.05)}
+.cat-quantum .category-title{color:var(--accent3);border:1px solid rgba(255,45,120,0.3);background:rgba(255,45,120,0.05)}
+
+.algo-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:20px;
+}
+
+/* ── Algorithm Card ── */
+.algo-card{
+  background:var(--card-bg);
+  border:1px solid var(--border);border-radius:16px;
+  padding:28px;cursor:pointer;
+  transition:transform 0.2s,border-color 0.2s,box-shadow 0.2s;
+  text-decoration:none;display:block;
+  position:relative;overflow:hidden;
+}
+.algo-card::before{
+  content:'';position:absolute;inset:0;border-radius:16px;
+  background:linear-gradient(135deg,rgba(0,245,212,0.04),transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.algo-card:hover{transform:translateY(-4px)}
+.algo-card:hover::before{opacity:1}
+
+.cat-lattice .algo-card:hover{border-color:rgba(0,245,212,0.5);box-shadow:0 8px 32px rgba(0,245,212,0.12)}
+.cat-code    .algo-card:hover{border-color:rgba(167,139,250,0.5);box-shadow:0 8px 32px rgba(167,139,250,0.12)}
+.cat-ecc     .algo-card:hover{border-color:rgba(251,146,60,0.5);box-shadow:0 8px 32px rgba(251,146,60,0.12)}
+.cat-quantum .algo-card:hover{border-color:rgba(255,45,120,0.5);box-shadow:0 8px 32px rgba(255,45,120,0.12)}
+
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.card-icon{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;flex-shrink:0;
+}
+.cat-lattice .card-icon{background:rgba(0,245,212,0.1);border:1px solid rgba(0,245,212,0.2)}
+.cat-code    .card-icon{background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.2)}
+.cat-ecc     .card-icon{background:rgba(251,146,60,0.1);border:1px solid rgba(251,146,60,0.2)}
+.cat-quantum .card-icon{background:rgba(255,45,120,0.1);border:1px solid rgba(255,45,120,0.2)}
+
+.card-badge{
+  font-family:'Share Tech Mono',monospace;font-size:0.6rem;
+  letter-spacing:2px;padding:3px 8px;border-radius:4px;
+}
+.cat-lattice .card-badge{color:var(--accent);border:1px solid rgba(0,245,212,0.3)}
+.cat-code    .card-badge{color:#a78bfa;border:1px solid rgba(167,139,250,0.3)}
+.cat-ecc     .card-badge{color:#fb923c;border:1px solid rgba(251,146,60,0.3)}
+.cat-quantum .card-badge{color:var(--accent3);border:1px solid rgba(255,45,120,0.3)}
+
+.card-name{
+  font-family:'Orbitron',monospace;font-size:0.95rem;font-weight:700;
+  color:#fff;margin-bottom:8px;line-height:1.3;
+}
+.card-desc{font-size:0.82rem;color:var(--dim);line-height:1.6;margin-bottom:20px}
+
+.card-launch{
+  display:flex;align-items:center;gap:8px;
+  font-family:'Share Tech Mono',monospace;font-size:0.72rem;
+  letter-spacing:2px;
+  transition:gap 0.2s;
+}
+.cat-lattice .card-launch{color:var(--accent)}
+.cat-code    .card-launch{color:#a78bfa}
+.cat-ecc     .card-launch{color:#fb923c}
+.cat-quantum .card-launch{color:var(--accent3)}
+.algo-card:hover .card-launch{gap:14px}
+
+/* ── Footer ── */
+footer{
+  position:relative;z-index:5;
+  text-align:center;padding:24px;
+  border-top:1px solid var(--border);
+  font-family:'Share Tech Mono',monospace;font-size:0.68rem;
+  color:var(--dim);letter-spacing:2px;
+}
+</style>
+</head>
+<body>
+<div class="particles" id="particles"></div>
+
+<header>
+  <a href="/" class="logo">CRYPTO<span>SYSTEMS</span></a>
+  <div class="header-right">
+    <span style="font-family:'Share Tech Mono',monospace;font-size:0.78rem;color:var(--dim)">9 ALGORITHMS</span>
+    <div class="badge">● SECURE</div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero-section">
+  <span class="hero-label">// POST-QUANTUM CRYPTOGRAPHY SUITE</span>
+  <h1 class="hero-title">Advanced <em>Crypto</em><br>Systems Dashboard</h1>
+  <p class="hero-sub">Interactive step-by-step demonstrations of lattice-based, code-based, elliptic-curve, and quantum key distribution algorithms. Select any system below to begin.</p>
+</section>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="stat-pill"><span class="stat-num">9</span><span class="stat-label">Algorithms</span></div>
+  <div class="stat-pill"><span class="stat-num">4</span><span class="stat-label">Categories</span></div>
+  <div class="stat-pill"><span class="stat-num">PQC</span><span class="stat-label">Post-Quantum</span></div>
+  <div class="stat-pill"><span class="stat-num">Live</span><span class="stat-label">Step-by-Step</span></div>
+</div>
+
+<main>
+
+  <!-- LATTICE-BASED -->
+  <div class="category-section cat-lattice">
+    <div class="category-header">
+      <div class="category-line"></div>
+      <span class="category-title">◈ LATTICE-BASED</span>
+      <div class="category-line"></div>
+    </div>
+    <div class="algo-grid">
+      <a href="/algo/babai" class="algo-card">
+        <div class="card-top">
+          <div class="card-icon">⊞</div>
+          <span class="card-badge">CVP SOLVER</span>
+        </div>
+        <div class="card-name">Babai's Nearest Plane</div>
+        <div class="card-desc">Solves the Closest Vector Problem (CVP) using Gram-Schmidt orthogonalization and iterative rounding. Foundation for lattice-based attacks and constructions.</div>
+        <div class="card-launch">LAUNCH ALGORITHM →</div>
+      </a>
+      <a href="/algo/ggh" class="algo-card">
+        <div class="card-top">
+          <div class="card-icon">⬡</div>
+          <span class="card-badge">ENCRYPTION</span>
+        </div>
+        <div class="card-name">GGH Cryptosystem</div>
+        <div class="card-desc">Goldreich-Goldwasser-Halevi lattice-based encryption. Uses a private good basis and public bad basis. Demonstrates lattice trapdoor constructions.</div>
+        <div class="card-launch">LAUNCH ALGORITHM →</div>
+      </a>
+      <a href="/algo/ntru" class="algo-card">
+        <div class="card-top">
+          <div class="card-icon">∞</div>
+          <span class="card-badge">RING LATTICE PQC</span>
+        </div>
+        <div class="card-name">NTRU Cryptosystem</div>
+        <div class="card-desc">NIST-selected post-quantum standard based on ring lattices. Polynomial arithmetic in Z[x]/(xⁿ−1). Resistant to quantum attacks (SVP/CVP hardness).</div>
+        <div class="card-launch">LAUNCH ALGORITHM →</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- CODE-BASED -->
+  <div class="category-section cat-code">
+    <div class="category-header">
+      <div class="category-line"></div>
+      <span class="category-title">◈ CODE-BASED</span>
+      <div class="category-line"></div>
+    </div>
+    <div class="algo-grid">
+      <a href="/algo/mceliece" class="algo-card">
+        <div class="card-top">
+          <div class="card-icon">⊕</div>
+          <span class="card-badge">PQC ENCRYPTION</span>
+        </div>
+        <div class="card-name">McEliece Cryptosystem</div>
+        <div class="card-desc">Code-based public-key encryption using random linear codes with an intentional error. Security relies on hardness of decoding a general linear code.</div>
+        <div class="card-launch">LAUNCH ALGORITHM →</div>
+      </a>
+      <a href="/algo/linear" class="algo-card">
+        <div class="card-top">
+          <div class="card-icon">▦</div>
+          <span class="card-badge">ERROR CORRECTION</span>
+        </div>
+        <div class="card-name">Linear Code (Hamming 7,4)</div>
+        <div class="card-desc">Classic Hamming(7,4) error-correcting code. Encodes 4-bit messages into 7-bit codewords, capable of detecting and correcting single-bit errors via syndrome decoding.</div>
+        <div class="card-launch">LAUNCH ALGORITHM →</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ELLIPTIC CURVE -->
+  <div class="category-section cat-ecc">
+    <div class="category-header">
+      <div class="category-line"></div>
+      <span class="category-title">◈ ELLIPTIC CURVE</span>
+      <div class="category-line"></div>
+    </div>
+    <div class="algo-grid">
+      <a href="/algo/ecdh" class="algo-card">
+        <div class="card-top">
+          <div class="card-icon">◎</div>
+          <span class="card-badge">KEY EXCHANGE</span>
+        </div>
+        <div class="card-name">ECDH Key Exchange</div>
+        <div class="card-desc">Elliptic Curve Diffie-Hellman key agreement. Alice and Bob derive a shared secret using scalar multiplication on an elliptic curve over a finite field.</div>
+        <div class="card-launch">LAUNCH ALGORITHM →</div>
+      </a>
+      <a href="/algo/elgamal" class="algo-card">
+        <div class="card-top">
+          <div class="card-icon">◇</div>
+          <span class="card-badge">ASYMMETRIC ENCRYPT</span>
+        </div>
+        <div class="card-name">ElGamal Elliptic Curve</div>
+        <div class="card-desc">Elliptic curve variant of ElGamal encryption. Encrypts a point on the curve using a random scalar, producing a ciphertext pair secure under ECDLP hardness.</div>
+        <div class="card-launch">LAUNCH ALGORITHM →</div>
+      </a>
+      <a href="/algo/ecm" class="algo-card">
+        <div class="card-top">
+          <div class="card-icon">÷</div>
+          <span class="card-badge">INTEGER FACTORING</span>
+        </div>
+        <div class="card-name">ECM Factorization</div>
+        <div class="card-desc">Lenstra's Elliptic Curve Method for integer factorization. Uses random elliptic curves over Zₙ to find non-trivial factors. Basis for understanding RSA security.</div>
+        <div class="card-launch">LAUNCH ALGORITHM →</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- QUANTUM -->
+  <div class="category-section cat-quantum">
+    <div class="category-header">
+      <div class="category-line"></div>
+      <span class="category-title">◈ QUANTUM</span>
+      <div class="category-line"></div>
+    </div>
+    <div class="algo-grid">
+      <a href="/algo/bb84" class="algo-card">
+        <div class="card-top">
+          <div class="card-icon">⟨ψ⟩</div>
+          <span class="card-badge">QKD PROTOCOL</span>
+        </div>
+        <div class="card-name">BB84 Protocol</div>
+        <div class="card-desc">Bennett-Brassard 1984 quantum key distribution. Establishes a secure cryptographic key using quantum superposition and the no-cloning theorem. Unconditionally secure.</div>
+        <div class="card-launch">LAUNCH ALGORITHM →</div>
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  CRYPTO SYSTEMS &nbsp;|&nbsp; POST-QUANTUM CRYPTOGRAPHY SUITE &nbsp;|&nbsp; EDUCATIONAL DEMO ONLY
+</footer>
+
+<script>
+// Particles
+const container = document.getElementById('particles');
+const colors = ['#00f5d4','#7b2fff','#ff2d78','#00b4d8'];
+for(let i=0; i<30; i++){
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random()*4+1;
+  p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${Math.random()*15+8}s;animation-delay:${Math.random()*10}s;box-shadow:0 0 ${size*3}px currentColor;`;
+  container.appendChild(p);
+}
+</script>
+</body>
+</html>

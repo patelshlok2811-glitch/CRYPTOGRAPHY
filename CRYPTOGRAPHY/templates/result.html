@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>{{ algo_name }} — Crypto Systems Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#020b18;
+  --accent:#00f5d4;--accent2:#7b2fff;--accent3:#ff2d78;
+  --text:#c8e6ff;--dim:#4a6fa5;--border:#0d2545;
+  --glow:0 0 20px rgba(0,245,212,0.3);
+}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Inter',sans-serif;min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,245,212,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,212,0.03) 1px,transparent 1px);
+  background-size:50px 50px;
+  animation:gridMove 20s linear infinite;
+}
+@keyframes gridMove{from{background-position:0 0}to{background-position:50px 50px}}
+
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:float linear infinite;opacity:0.4}
+@keyframes float{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  10%{opacity:0.4}90%{opacity:0.4}
+  100%{transform:translateY(-10vh) scale(1);opacity:0}
+}
+
+header{
+  position:relative;z-index:10;
+  padding:24px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:rgba(5,15,30,0.8);backdrop-filter:blur(12px);
+}
+.logo{
+  font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:900;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  letter-spacing:2px;text-decoration:none;
+}
+.logo span{color:var(--accent3);-webkit-text-fill-color:var(--accent3)}
+
+.header-actions{display:flex;gap:12px;align-items:center}
+.btn-back{
+  font-family:'Orbitron',monospace;font-size:0.75rem;font-weight:700;
+  letter-spacing:2px;padding:10px 20px;
+  background:transparent;border:1px solid var(--accent);
+  color:var(--accent);border-radius:8px;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+  transition:all 0.2s;
+}
+.btn-back:hover{background:rgba(0,245,212,0.1);box-shadow:var(--glow)}
+
+main{
+  position:relative;z-index:5;
+  max-width:1100px;margin:0 auto;padding:40px;
+  display:flex;flex-direction:column;gap:28px;
+}
+
+/* Result header */
+.result-header{
+  background:linear-gradient(135deg,rgba(123,47,255,0.1),rgba(0,245,212,0.05));
+  border:1px solid var(--border);border-radius:16px;
+  padding:32px;position:relative;overflow:hidden;
+}
+.result-header::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accent3));
+}
+.result-header::after{
+  content:'';position:absolute;top:-60%;right:-10%;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,245,212,0.06),transparent 70%);
+}
+.breadcrumb{
+  font-family:'Share Tech Mono',monospace;font-size:0.7rem;
+  color:var(--dim);letter-spacing:2px;margin-bottom:12px;
+}
+.breadcrumb a{color:var(--accent);text-decoration:none}
+.result-title{
+  font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:700;
+  color:#fff;margin-bottom:8px;
+}
+.result-subtitle{
+  font-size:0.85rem;color:var(--dim);
+}
+
+/* Status bar */
+.status-bar{
+  display:flex;gap:16px;flex-wrap:wrap;
+}
+.status-chip{
+  font-family:'Share Tech Mono',monospace;font-size:0.72rem;
+  padding:6px 14px;border-radius:20px;letter-spacing:1px;
+  display:flex;align-items:center;gap:6px;
+}
+.chip-success{background:rgba(0,245,212,0.1);border:1px solid var(--accent);color:var(--accent)}
+.chip-info{background:rgba(123,47,255,0.1);border:1px solid var(--accent2);color:#a78bfa}
+.chip-warn{background:rgba(255,45,120,0.1);border:1px solid var(--accent3);color:var(--accent3)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* Output terminal */
+.terminal-card{
+  background:rgba(2,8,16,0.95);
+  border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;
+}
+.terminal-header{
+  padding:14px 20px;
+  background:rgba(5,15,30,0.9);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.terminal-dots{display:flex;gap:6px}
+.td{width:12px;height:12px;border-radius:50%}
+.td-r{background:#ff5f57}.td-y{background:#febc2e}.td-g{background:#28c840}
+.terminal-label{
+  font-family:'Share Tech Mono',monospace;font-size:0.72rem;
+  color:var(--dim);letter-spacing:2px;margin-left:6px;
+}
+.copy-btn{
+  margin-left:auto;background:none;border:1px solid var(--border);
+  color:var(--dim);padding:4px 12px;border-radius:6px;
+  font-family:'Share Tech Mono',monospace;font-size:0.68rem;
+  cursor:pointer;transition:all 0.2s;letter-spacing:1px;
+}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+.terminal-body{
+  padding:28px;
+  max-height:600px;overflow-y:auto;
+}
+.terminal-body::-webkit-scrollbar{width:6px}
+.terminal-body::-webkit-scrollbar-track{background:transparent}
+.terminal-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+.output-lines{
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.88rem;line-height:1.9;
+  white-space:pre-wrap;word-break:break-all;
+}
+.line{opacity:0;transform:translateX(-8px);animation:lineIn 0.3s forwards}
+@keyframes lineIn{to{opacity:1;transform:translateX(0)}}
+
+/* Color coding */
+.line-step{color:var(--accent);font-weight:bold}
+.line-success{color:#4ade80}
+.line-fail{color:var(--accent3)}
+.line-key{color:#a78bfa}
+.line-data{color:var(--text)}
+.line-dim{color:var(--dim)}
+
+/* Bottom actions */
+.actions{display:flex;gap:16px;flex-wrap:wrap}
+.btn-primary{
+  font-family:'Orbitron',monospace;font-size:0.8rem;font-weight:700;
+  letter-spacing:2px;padding:14px 28px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  color:#000;border:none;border-radius:10px;cursor:pointer;
+  text-decoration:none;transition:all 0.2s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,245,212,0.35)}
+.btn-outline{
+  font-family:'Orbitron',monospace;font-size:0.8rem;font-weight:700;
+  letter-spacing:2px;padding:14px 28px;
+  background:transparent;border:1px solid var(--accent2);
+  color:#a78bfa;border-radius:10px;cursor:pointer;
+  text-decoration:none;transition:all 0.2s;
+}
+.btn-outline:hover{background:rgba(123,47,255,0.1)}
+</style>
+</head>
+<body>
+<div class="particles" id="particles"></div>
+
+<header>
+  <a href="/" class="logo" style="text-decoration:none">CRYPTO<span>SYSTEMS</span></a>
+  <div class="header-actions">
+    <a href="/" class="btn-back">← DASHBOARD</a>
+  </div>
+</header>
+
+<main>
+  <div class="result-header">
+    <div class="breadcrumb"><a href="/">Crypto Systems</a> / Results / {{ algo_name }}</div>
+    <div class="result-title">{{ algo_name }}</div>
+    <div class="result-subtitle">Execution complete — step-by-step output below</div>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-chip chip-success"><div class="dot"></div> EXECUTION COMPLETE</div>
+    <div class="status-chip chip-info">◈ {{ algo_name | upper }}</div>
+    <div class="status-chip chip-warn">⚡ LIVE OUTPUT</div>
+  </div>
+
+  <div class="terminal-card">
+    <div class="terminal-header">
+      <div class="terminal-dots"><div class="td td-r"></div><div class="td td-y"></div><div class="td td-g"></div></div>
+      <div class="terminal-label">CRYPTOLAB TERMINAL — {{ algo_name | upper }}</div>
+      <button class="copy-btn" onclick="copyOutput()">⎘ COPY</button>
+    </div>
+    <div class="terminal-body">
+      <div class="output-lines" id="output-lines">
+        <span class="line line-dim" data-delay="0.0">╔══════════════════════════════════════════════════════════╗</span>
+        <span class="line line-dim" data-delay="0.05">║  CryptoLab — {{ algo_name[:48].ljust(48) }}  ║</span>
+        <span class="line line-dim" data-delay="0.10">╚══════════════════════════════════════════════════════════╝</span>
+        <span class="line line-dim" data-delay="0.15"> </span>
+        {% set lines = output.split('\n') %}
+        {% for line in lines %}
+          {% set delay = 0.2 + loop.index0 * 0.04 %}
+          {% if line.startswith('Step') or line.startswith('═') or line.startswith('─') %}
+            <span class="line line-step" data-delay="{{ delay }}">{{ line }}</span>
+          {% elif '✓' in line or 'SUCCESS' in line or 'SUCCESSFUL' in line %}
+            <span class="line line-success" data-delay="{{ delay }}">{{ line }}</span>
+          {% elif '✗' in line or 'FAIL' in line or 'Error:' in line or 'ABORT' in line %}
+            <span class="line line-fail" data-delay="{{ delay }}">{{ line }}</span>
+          {% elif 'key' in line.lower() or 'Key' in line or 'public' in line.lower() or 'private' in line.lower() %}
+            <span class="line line-key" data-delay="{{ delay }}">{{ line }}</span>
+          {% elif line == '' %}
+            <span class="line line-dim" data-delay="{{ delay }}"> </span>
+          {% else %}
+            <span class="line line-data" data-delay="{{ delay }}">{{ line }}</span>
+          {% endif %}
+        {% endfor %}
+        <span class="line line-dim" data-delay="{{ 0.2 + lines|length * 0.04 }}"> </span>
+        <span class="line line-dim" data-delay="{{ 0.25 + lines|length * 0.04 }}">// END OF OUTPUT</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a href="/" class="btn-primary">⊞ DASHBOARD</a>
+    <a href="/algo/{{ algo_key }}" class="btn-outline">↺ RUN AGAIN</a>
+  </div>
+</main>
+
+<script>
+// Apply animation delays from data-delay attributes (avoids CSS linter false-positives)
+document.querySelectorAll('.line[data-delay]').forEach(el => {
+  el.style.animationDelay = el.getAttribute('data-delay') + 's';
+});
+
+// Particles
+const container=document.getElementById('particles');
+const colors=['#00f5d4','#7b2fff','#ff2d78','#00b4d8'];
+for(let i=0;i<20;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const size=Math.random()*4+1;
+  p.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${Math.random()*15+8}s;animation-delay:${Math.random()*10}s;box-shadow:0 0 ${size*3}px currentColor;`;
+  container.appendChild(p);
+}
+
+function copyOutput(){
+  const text=`{{ output | replace('"', '\\"') | replace('\n','\\n') | replace('\r','') }}`;
+  navigator.clipboard.writeText(text.replace(/\\n/g,'\n')).then(()=>{
+    const btn=document.querySelector('.copy-btn');
+    btn.textContent='✓ COPIED';btn.style.color='var(--accent)';
+    setTimeout(()=>{btn.textContent='⎘ COPY';btn.style.color=''},2000);
+  });
+}
+</script>
+</body>
+</html>
